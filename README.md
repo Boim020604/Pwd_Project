@@ -2,11 +2,7 @@
 
 ### Sistem Informasi Pencarian dan Pelaporan Barang Hilang dan Barang Temuan
 
-\<p align="center">
-
 **Helping People Find What Matters.**
-
-\</p>
 
 ---
 
@@ -146,15 +142,12 @@ Proyek ini dikerjakan secara berkelompok oleh mahasiswa Program Studi Informatik
 [https://github.com/Boim020604/Pwd_Project](https://github.com/Boim020604/Pwd_Project)
 
 ---
+---
 
-\<p align="center">
-
-### ANDROMEDA LOST & FOUND
+## ANDROMEDA LOST & FOUND
 
 **Helping People Find What Matters.**
 
 *Developed with teamwork and collaboration.*
 
 © 2026 Andromeda Lost & Found
-
-\</p>
