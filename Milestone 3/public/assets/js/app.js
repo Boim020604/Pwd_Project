@@ -1,0 +1,16 @@
+import {request,token} from './api.js';
+import './item-card.js';
+const $=s=>document.querySelector(s);let mode='login';window.andromedaUser=null;
+function message(el,text){el.textContent=text}
+function setAuth(next){mode=next;$('#auth-title').textContent=next==='login'?'Masuk ke Andromeda':'Buat akun Andromeda';$('#register-fields').hidden=next!=='register'}
+$('#show-login').onclick=()=>setAuth('login');$('#show-register').onclick=()=>setAuth('register');
+$('#auth-form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const data=Object.fromEntries(f.entries());try{const r=await request(`auth.php?action=${mode}`,{method:'POST',data,auth:false});if(mode==='register'){message($('#auth-message'),'Registrasi berhasil. Silakan masuk.');setAuth('login')}else{sessionStorage.setItem('andromeda_token',r.token);window.andromedaUser=r.user;start()} }catch(err){message($('#auth-message'),err.message)}};
+$('#logout').onclick=()=>{sessionStorage.removeItem('andromeda_token');location.reload()};
+async function start(){try{const payload=await request('categories.php');$('#category').innerHTML=payload.data.map(c=>`<option value="${c.id}">${c.name.replace(/[&<>"']/g,'')}</option>`).join('');$('#auth-panel').hidden=true;$('#workspace').hidden=false;$('#logout').hidden=false;await loadItems()}catch(e){message($('#status'),e.message)}}
+async function loadItems(){message($('#status'),'Memuat laporan...');$('#items').innerHTML='';try{const q=encodeURIComponent($('#search').value);const type=encodeURIComponent($('#type-filter').value);const r=await request(`items.php?q=${q}&type=${type}`);if(!r.data.length)message($('#status'),'Belum ada laporan yang sesuai.');else message($('#status'),`${r.data.length} laporan ditemukan.`);r.data.forEach(i=>{const card=document.createElement('item-card');card.item=i;$('#items').append(card)})}catch(e){message($('#status'),e.message)}}
+$('#search').oninput=()=>loadItems();$('#type-filter').onchange=loadItems();
+$('#toggle-form').onclick=()=>$('#item-form').hidden=!$('#item-form').hidden;
+$('#item-form').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());d.category_id=Number(d.category_id);try{await request('items.php',{method:'POST',data:d});e.currentTarget.reset();e.currentTarget.hidden=true;await loadItems()}catch(err){message($('#status'),err.message)}};
+$('#items').addEventListener('edit-item',async e=>{const i=e.detail;const title=prompt('Judul laporan:',i.title);if(title===null)return;const description=prompt('Deskripsi:',i.description);if(description===null)return;const location=prompt('Lokasi:',i.location);if(location===null)return;try{await request(`items.php?id=${i.id}`,{method:'PUT',data:{title,description,location}});await loadItems()}catch(err){message($('#status'),err.message)}});
+$('#items').addEventListener('delete-item',async e=>{if(!confirm(`Hapus laporan "${e.detail.title}"?`))return;try{await request(`items.php?id=${e.detail.id}`,{method:'DELETE'});await loadItems()}catch(err){message($('#status'),err.message)}});
+if(token()){try{const payload=JSON.parse(atob(token().split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));window.andromedaUser={id:payload.sub};start()}catch{sessionStorage.removeItem('andromeda_token')}}
