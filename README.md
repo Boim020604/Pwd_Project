@@ -44,7 +44,7 @@ Proyek ini dikembangkan sebagai pemenuhan tugas mata kuliah **Pemrograman Web Di
 - **PHP** – Pengembangan backend dan API.
 - **JavaScript** – Logika dan interaksi frontend.
 - **HTML5** – Struktur halaman web.
-- **CSS3** – Desain dan tampilan aplikasi.
+- **CSS** – Desain dan tampilan aplikasi.
 - **MySQL** – Pengelolaan basis data.
 - **Postman** – Pengujian RESTful API.
 - **GitHub** – Version control dan penyimpanan repository.
